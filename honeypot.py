@@ -79,6 +79,8 @@ def handle_connection(client_sock: socket.socket, addr, host_key: paramiko.RSAKe
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    # Scanners drop or send non-SSH bytes; paramiko logs each as an ERROR traceback.
+    logging.getLogger("paramiko.transport").setLevel(logging.CRITICAL)
     host_key = get_or_create_host_key()
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
