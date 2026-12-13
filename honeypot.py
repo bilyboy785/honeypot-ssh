@@ -24,14 +24,22 @@ def get_or_create_host_key() -> paramiko.RSAKey:
     return key
 
 
+def sanitize_username(username: str) -> str:
+    # Attacker-controlled: newlines/spaces would let them forge log lines and get any IP banned by fail2ban.
+    return "".join(c if c.isascii() and c.isprintable() and not c.isspace() else "_" for c in username[:64])
+
+
+LOG_LOCK = threading.Lock()
+
+
 def log_attempt(client_ip: str, client_port: int, username: str, auth_method: str) -> None:
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     line = (
         f"{timestamp} sshd-honeypot: Failed password for "
-        f"{username or 'unknown'} from {client_ip} port {client_port} ssh2 ({auth_method})"
+        f"{sanitize_username(username) or 'unknown'} from {client_ip} port {client_port} ssh2 ({auth_method})"
     )
-    with LOG_PATH.open("a") as f:
+    with LOG_LOCK, LOG_PATH.open("a") as f:
         f.write(line + "\n")
     logging.info(line)
 
