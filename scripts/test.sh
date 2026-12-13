@@ -17,4 +17,7 @@ docker run --rm --platform linux/amd64 "$IMAGE" python -m py_compile /app/honeyp
 echo "==> Import Python"
 docker run --rm --platform linux/amd64 -w /app "$IMAGE" python -c "import honeypot"
 
+echo "==> Tests unitaires"
+docker run --rm --platform linux/amd64 -v "$PWD/tests:/app/tests:ro" -w /app "$IMAGE" python -m unittest discover -v -s tests
+
 echo "==> Tests OK"
