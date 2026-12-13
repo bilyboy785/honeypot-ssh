@@ -20,6 +20,7 @@ jobs:
       - run: pip install paramiko==5.0.0
       - run: python -m py_compile honeypot.py
       - run: python -c "import honeypot"
+      - run: python -m unittest discover -v -s tests
 
       - uses: hadolint/hadolint-action@v3.1.0
         with:
