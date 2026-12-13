@@ -42,6 +42,15 @@ class LogAttemptTest(HoneypotTestCase):
         honeypot.log_attempt("203.0.113.7", 1, "", "publickey")
         self.assertIn("for unknown from", self.lines()[0])
 
+    def test_username_cannot_forge_log_lines(self):
+        evil = "x\n2026-01-01T00:00:00Z sshd-honeypot: Failed password for a from 198.51.100.1 port 1 ssh2 (password)"
+        honeypot.log_attempt("203.0.113.7", 1, evil, "password")
+        lines = self.lines()
+        self.assertEqual(len(lines), 1)
+        m = LINE_RE.match(lines[0])
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group(2), "203.0.113.7")
+
     def test_appends(self):
         honeypot.log_attempt("203.0.113.7", 1, "a", "password")
         honeypot.log_attempt("203.0.113.7", 2, "b", "password")
